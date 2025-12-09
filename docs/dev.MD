@@ -68,3 +68,85 @@
   - `php artisan telescope:clear` - Clear all entries
   - `php artisan telescope:prune` - Prune old entries (default: 24 hours)
 
+## Laravel JSON:API Integration (Current Branch: json-api)
+- Installed `laravel-json-api/laravel` v5.1 for JSON:API specification compliance
+- Installed `laravel-json-api/testing` v3.1 (dev) for testing utilities
+- Published `config/jsonapi.php` configuration file
+
+### Server Setup
+- Created JSON:API v1 server at `app/JsonApi/V1/Server.php`
+- Base URI: `/api/v1`
+- Registered server in `config/jsonapi.php`
+
+### Exception Handling
+- Configured `bootstrap/app.php` with JSON:API exception rendering
+- Added `JsonApiException` to non-reportable exceptions
+- All API errors now return JSON:API compliant error responses
+
+### User Resource (JSON:API Format)
+- Created `UserSchema` at `app/JsonApi/V1/Users/UserSchema.php`:
+  - Fields: `id`, `name`, `email`, `password` (hidden), `createdAt`, `updatedAt`
+  - Sortable: `name`, `email`, `createdAt`, `updatedAt`
+  - Filters: `id` (WhereIdIn), `email` (Where)
+  - Pagination: PagePagination
+  - Authorization disabled (`authorizable(): false`) for client credentials compatibility
+- Created `UserRequest` at `app/JsonApi/V1/Users/UserRequest.php`:
+  - Validates `name`, `email`, `password` on create/update
+  - Email uniqueness with ignore on update
+  - Password required on create, optional on update
+
+### API Routes
+- Refactored `routes/api.php`:
+  - Legacy endpoints remain at `/api/examples` (non-JSON:API format)
+  - JSON:API endpoints at `/api/v1/users` using `JsonApiRoute` facade
+  - Both protected by `CheckToken` middleware and rate limiting
+
+### JSON:API Endpoints
+- `GET /api/v1/users` - List users (paginated, sortable, filterable)
+- `POST /api/v1/users` - Create user
+- `GET /api/v1/users/{id}` - Get single user
+- `PATCH /api/v1/users/{id}` - Update user
+- `DELETE /api/v1/users/{id}` - Delete user (returns 204)
+
+### Request/Response Format
+All requests require:
+- `Authorization: Bearer {access_token}`
+- `Accept: application/vnd.api+json`
+- `Content-Type: application/vnd.api+json` (for POST/PATCH)
+
+Example request body:
+```json
+{
+  "data": {
+    "type": "users",
+    "attributes": {
+      "name": "John Doe",
+      "email": "john@example.com",
+      "password": "SecurePassword123!"
+    }
+  }
+}
+```
+
+### Postman Collection Updates
+- Renamed collection to "Laravel JSON:API - Client Credentials"
+- Added "JSON:API - Users" folder with all CRUD operations
+- Updated headers to use `application/vnd.api+json`
+- Added JSON:API compliance tests to requests
+- Added example responses (success, validation errors, 404)
+- Moved legacy endpoints to "Legacy - Examples" folder
+- Added `last_user_id` collection variable for workflow automation
+
+### Artisan Commands
+```bash
+php artisan jsonapi:server {name}              # Create new JSON:API server
+php artisan jsonapi:schema {resource} --server=v1  # Create resource schema
+php artisan jsonapi:request {resource} --server=v1 # Create request validation class
+php artisan jsonapi:controller {name}          # Create JSON:API controller
+```
+
+### Documentation
+- Updated `CLAUDE.md` with JSON:API architecture and usage instructions
+- JSON:API package documentation: https://laraveljsonapi.io/
+- JSON:API specification: https://jsonapi.org/
+
