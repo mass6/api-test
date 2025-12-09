@@ -46,3 +46,25 @@
 - Updated Postman collection with Users folder containing all 5 endpoints
 - Updated Postman `base_url` to `http://api-test.test`
 
+## Laravel Telescope Integration
+- Installed Laravel Telescope v5.15 for debugging and introspection
+- Published `TelescopeServiceProvider` to `app/Providers/TelescopeServiceProvider.php`
+- Published configuration to `config/telescope.php`
+- Created migration for `telescope_entries` table
+- Dashboard accessible at `/telescope` (local environment only by default)
+- Features:
+  - Request/response monitoring
+  - Database query logging
+  - Exception tracking
+  - Job/queue monitoring
+  - Scheduled task monitoring
+  - Cache operations
+  - Log entries
+- Configuration:
+  - Local environment: Records all entries
+  - Production: Only records exceptions, failed requests/jobs, scheduled tasks, and monitored tags
+  - Sensitive data (tokens, cookies) hidden in non-local environments
+- Useful commands:
+  - `php artisan telescope:clear` - Clear all entries
+  - `php artisan telescope:prune` - Prune old entries (default: 24 hours)
+
