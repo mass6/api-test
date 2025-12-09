@@ -30,3 +30,19 @@
 - Created Postman collection (`postman_collection.json`) for API testing
 - Configured access tokens to expire after 1 year in `AppServiceProvider`
 
+## User API Resource (Current Branch: setup-scribe)
+- Created `UserController` in `app/Http/Controllers/Api/` with full CRUD operations:
+  - `GET /api/users` - List users (paginated, supports `per_page` query param)
+  - `POST /api/users` - Create user (requires name, email, password)
+  - `GET /api/users/{user}` - Get single user
+  - `PATCH /api/users/{user}` - Update user (all fields optional)
+  - `DELETE /api/users/{user}` - Delete user (returns 204)
+- Added `Route::apiResource('users', UserController::class)` to `routes/api.php`
+- Validation includes:
+  - Email uniqueness (with ignore on update)
+  - Password strength using Laravel's `Password::defaults()`
+  - Passwords are automatically hashed
+- Sensitive fields (`password`, `remember_token`) hidden in JSON responses
+- Updated Postman collection with Users folder containing all 5 endpoints
+- Updated Postman `base_url` to `http://api-test.test`
+
