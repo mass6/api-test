@@ -5,10 +5,18 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+/**
+ * @group Legacy - Examples
+ *
+ * Legacy API endpoints using standard JSON format.
+ * These endpoints are maintained for backwards compatibility.
+ */
 class ExampleController extends Controller
 {
     /**
-     * Example endpoint to demonstrate authenticated API access
+     * List examples
+     *
+     * Returns an example response demonstrating authenticated API access.
      */
     public function index(Request $request)
     {
@@ -22,7 +30,11 @@ class ExampleController extends Controller
     }
 
     /**
-     * Example endpoint with dynamic data
+     * Get example by ID
+     *
+     * Returns an example resource with the specified ID.
+     *
+     * @urlParam id string required The example ID. Example: 42
      */
     public function show(Request $request, string $id)
     {

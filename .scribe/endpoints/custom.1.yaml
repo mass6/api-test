@@ -1,0 +1,305 @@
+# JSON:API v1 User endpoints
+# These are manually documented because they use a vendor controller (JsonApiController)
+
+-
+  httpMethods:
+    - GET
+  uri: api/v1/users
+  metadata:
+    groupName: 'JSON:API - Users'
+    groupDescription: |
+      User management endpoints following the JSON:API specification.
+
+      All requests must include:
+      - `Accept: application/vnd.api+json`
+      - `Content-Type: application/vnd.api+json` (for POST/PATCH)
+    title: 'List all users'
+    description: 'Retrieve a paginated list of users. Supports sorting, filtering, and pagination.'
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Accept: application/vnd.api+json
+  queryParameters:
+    'page[number]':
+      name: 'page[number]'
+      description: 'The page number to retrieve.'
+      required: false
+      example: 1
+      type: integer
+    'page[size]':
+      name: 'page[size]'
+      description: 'Number of items per page.'
+      required: false
+      example: 15
+      type: integer
+    sort:
+      name: sort
+      description: 'Sort by field. Prefix with - for descending. Options: name, email, createdAt, updatedAt'
+      required: false
+      type: string
+    'filter[email]':
+      name: 'filter[email]'
+      description: 'Filter by exact email match.'
+      required: false
+      type: string
+  responses:
+    - status: 200
+      description: 'Success'
+      content: |
+        {
+          "data": [
+            {
+              "type": "users",
+              "id": "1",
+              "attributes": {
+                "name": "John Doe",
+                "email": "john@example.com",
+                "createdAt": "2025-01-15T10:30:00.000000Z",
+                "updatedAt": "2025-01-15T10:30:00.000000Z"
+              },
+              "links": {
+                "self": "http://api-test.test/api/v1/users/1"
+              }
+            }
+          ],
+          "links": {
+            "first": "http://api-test.test/api/v1/users?page%5Bnumber%5D=1&page%5Bsize%5D=15",
+            "last": "http://api-test.test/api/v1/users?page%5Bnumber%5D=2&page%5Bsize%5D=15",
+            "next": "http://api-test.test/api/v1/users?page%5Bnumber%5D=2&page%5Bsize%5D=15"
+          },
+          "meta": {
+            "page": {
+              "currentPage": 1,
+              "from": 1,
+              "lastPage": 2,
+              "perPage": 15,
+              "to": 15,
+              "total": 20
+            }
+          }
+        }
+
+-
+  httpMethods:
+    - POST
+  uri: api/v1/users
+  metadata:
+    groupName: 'JSON:API - Users'
+    title: 'Create a user'
+    description: 'Create a new user resource.'
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Accept: application/vnd.api+json
+    Content-Type: application/vnd.api+json
+  bodyParameters:
+    'data.type':
+      name: 'data.type'
+      description: 'The resource type.'
+      required: true
+      example: 'users'
+      type: string
+    'data.attributes.name':
+      name: 'data.attributes.name'
+      description: "The user's full name."
+      required: true
+      example: 'John Doe'
+      type: string
+    'data.attributes.email':
+      name: 'data.attributes.email'
+      description: "The user's email address. Must be unique."
+      required: true
+      example: 'john@example.com'
+      type: string
+    'data.attributes.password':
+      name: 'data.attributes.password'
+      description: "The user's password. Must meet security requirements."
+      required: true
+      example: 'SecurePassword123!'
+      type: string
+  responses:
+    - status: 201
+      description: 'Created'
+      content: |
+        {
+          "data": {
+            "type": "users",
+            "id": "21",
+            "attributes": {
+              "name": "John Doe",
+              "email": "john@example.com",
+              "createdAt": "2025-01-15T10:30:00.000000Z",
+              "updatedAt": "2025-01-15T10:30:00.000000Z"
+            },
+            "links": {
+              "self": "http://api-test.test/api/v1/users/21"
+            }
+          }
+        }
+    - status: 422
+      description: 'Validation Error'
+      content: |
+        {
+          "errors": [
+            {
+              "detail": "The email has already been taken.",
+              "source": {
+                "pointer": "/data/attributes/email"
+              },
+              "status": "422",
+              "title": "Unprocessable Entity"
+            }
+          ],
+          "jsonapi": {
+            "version": "1.0"
+          }
+        }
+
+-
+  httpMethods:
+    - GET
+  uri: 'api/v1/users/{user}'
+  metadata:
+    groupName: 'JSON:API - Users'
+    title: 'Get a user'
+    description: 'Retrieve a specific user by ID.'
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Accept: application/vnd.api+json
+  urlParameters:
+    user:
+      name: user
+      description: 'The user ID.'
+      required: true
+      example: 1
+      type: integer
+  responses:
+    - status: 200
+      description: 'Success'
+      content: |
+        {
+          "data": {
+            "type": "users",
+            "id": "1",
+            "attributes": {
+              "name": "John Doe",
+              "email": "john@example.com",
+              "createdAt": "2025-01-15T10:30:00.000000Z",
+              "updatedAt": "2025-01-15T10:30:00.000000Z"
+            },
+            "links": {
+              "self": "http://api-test.test/api/v1/users/1"
+            }
+          }
+        }
+    - status: 404
+      description: 'Not Found'
+      content: |
+        {
+          "errors": [
+            {
+              "detail": "The related resource does not exist.",
+              "status": "404",
+              "title": "Not Found"
+            }
+          ],
+          "jsonapi": {
+            "version": "1.0"
+          }
+        }
+
+-
+  httpMethods:
+    - PATCH
+  uri: 'api/v1/users/{user}'
+  metadata:
+    groupName: 'JSON:API - Users'
+    title: 'Update a user'
+    description: 'Update an existing user. All attributes are optional.'
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Accept: application/vnd.api+json
+    Content-Type: application/vnd.api+json
+  urlParameters:
+    user:
+      name: user
+      description: 'The user ID.'
+      required: true
+      example: 1
+      type: integer
+  bodyParameters:
+    'data.type':
+      name: 'data.type'
+      description: 'The resource type.'
+      required: true
+      example: 'users'
+      type: string
+    'data.id':
+      name: 'data.id'
+      description: 'The resource ID. Must match the URL parameter.'
+      required: true
+      example: '1'
+      type: string
+    'data.attributes.name':
+      name: 'data.attributes.name'
+      description: "The user's full name."
+      required: false
+      example: 'Jane Doe'
+      type: string
+    'data.attributes.email':
+      name: 'data.attributes.email'
+      description: "The user's email address. Must be unique."
+      required: false
+      example: 'jane@example.com'
+      type: string
+    'data.attributes.password':
+      name: 'data.attributes.password'
+      description: "The user's new password."
+      required: false
+      example: 'NewSecurePassword456!'
+      type: string
+  responses:
+    - status: 200
+      description: 'Success'
+      content: |
+        {
+          "data": {
+            "type": "users",
+            "id": "1",
+            "attributes": {
+              "name": "Jane Doe",
+              "email": "jane@example.com",
+              "createdAt": "2025-01-15T10:30:00.000000Z",
+              "updatedAt": "2025-01-15T11:45:00.000000Z"
+            },
+            "links": {
+              "self": "http://api-test.test/api/v1/users/1"
+            }
+          }
+        }
+
+-
+  httpMethods:
+    - DELETE
+  uri: 'api/v1/users/{user}'
+  metadata:
+    groupName: 'JSON:API - Users'
+    title: 'Delete a user'
+    description: 'Permanently delete a user resource.'
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Accept: application/vnd.api+json
+  urlParameters:
+    user:
+      name: user
+      description: 'The user ID.'
+      required: true
+      example: 1
+      type: integer
+  responses:
+    - status: 204
+      description: 'No Content'
+      content: ''

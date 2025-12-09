@@ -15,12 +15,22 @@ return [
     'description' => '',
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
-    'intro_text' => <<<INTRO
-        This documentation aims to provide all the information you need to work with our API.
+    'intro_text' => <<<'INTRO'
+This documentation provides all the information you need to work with our API.
 
-        <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-        You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
-    INTRO,
+## API Versions
+
+### JSON:API v1 (Recommended)
+The primary API follows the [JSON:API specification](https://jsonapi.org/). All endpoints under `/api/v1` require:
+- `Accept: application/vnd.api+json`
+- `Content-Type: application/vnd.api+json` (for POST/PATCH requests)
+
+### Legacy API
+Legacy endpoints under `/api/examples` use standard JSON format with `application/json` content type.
+
+<aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
+You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+INTRO,
 
     // The base URL displayed in the docs.
     // If you're using `laravel` type, you can set this to a dynamic string, like '{{ config("app.tenant_url") }}' to get a dynamic base URL.
@@ -28,25 +38,27 @@ return [
 
     // Routes to include in the docs
     'routes' => [
+        // Legacy API endpoints (auto-documented from controller docblocks)
         [
             'match' => [
-                // Match only routes whose paths match this pattern (use * as a wildcard to match any characters). Example: 'users/*'.
-                'prefixes' => ['api/*'],
-
-                // Match only routes whose domains match this pattern (use * as a wildcard to match any characters). Example: 'api.*'.
+                'prefixes' => ['api/examples', 'api/examples/*'],
                 'domains' => ['*'],
             ],
-
-            // Include these routes even if they did not match the rules above.
-            'include' => [
-                // 'users.index', 'POST /new', '/auth/*'
-            ],
-
-            // Exclude these routes even if they matched the rules above.
-            'exclude' => [
-                // 'GET /health', 'admin.*'
+            'include' => [],
+            'exclude' => [],
+            'apply' => [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                    'Accept' => 'application/json',
+                ],
+                // Disable response calls - endpoints require OAuth authentication
+                'response_calls' => [
+                    'methods' => [],
+                ],
             ],
         ],
+        // Note: JSON:API v1 endpoints are documented via custom.1.yaml
+        // They are excluded from auto-generation because they use a vendor controller
     ],
 
     // The type of documentation output to generate.
@@ -193,7 +205,10 @@ AUTH,
         // You can override this by listing the groups, subgroups and endpoints here in the order you want them.
         // See https://scribe.knuckles.wtf/blog/laravel-v4#easier-sorting and https://scribe.knuckles.wtf/laravel/reference/config#order for details
         // Note: does not work for `external` docs types
-        'order' => [],
+        'order' => [
+            'JSON:API - Users',
+            'Legacy - Examples',
+        ],
     ],
 
     // Custom logo path. This will be used as the value of the src attribute for the <img> tag,
@@ -232,10 +247,7 @@ AUTH,
         ],
         'headers' => [
             ...Defaults::HEADERS_STRATEGIES,
-            Strategies\StaticData::withSettings(data: [
-                'Content-Type' => 'application/json',
-                'Accept' => 'application/json',
-            ]),
+            // Headers are configured per route group in 'routes' config
         ],
         'urlParameters' => [
             ...Defaults::URL_PARAMETERS_STRATEGIES,
@@ -246,15 +258,10 @@ AUTH,
         'bodyParameters' => [
             ...Defaults::BODY_PARAMETERS_STRATEGIES,
         ],
-        'responses' => configureStrategy(
+        'responses' => removeStrategies(
             Defaults::RESPONSES_STRATEGIES,
-            Strategies\Responses\ResponseCalls::withSettings(
-                only: ['GET *'],
-                // Recommended: disable debug mode in response calls to avoid error stack traces in responses
-                config: [
-                    'app.debug' => false,
-                ]
-            )
+            // Disable response calls - all API endpoints require OAuth authentication
+            [Strategies\Responses\ResponseCalls::class]
         ),
         'responseFields' => [
             ...Defaults::RESPONSE_FIELDS_STRATEGIES,
