@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a4e843e3b7fa77ff2a81c9e804b71dfc",
+    "content-hash": "4a27376f4a43f32e7320f8878cf38355",
     "packages": [
         {
             "name": "brick/math",
@@ -8201,6 +8201,61 @@
             "time": "2025-12-01T07:38:43+00:00"
         },
         {
+            "name": "sccodecraft/laravel-tmux-dev",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../laravel-tmux-dev",
+                "reference": "029ee3b9dc723b52a182614b0a84d0a31ca443ac"
+            },
+            "require": {
+                "illuminate/console": "^10.0|^11.0|^12.0",
+                "illuminate/support": "^10.0|^11.0|^12.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0|^9.0|^10.0",
+                "phpunit/phpunit": "^10.0|^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "SCCodeCraft\\TmuxDev\\TmuxDevServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "SCCodeCraft\\TmuxDev\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "SCCodeCraft\\TmuxDev\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "SC CodeCraft",
+                    "email": "sam@sccodecraft.com"
+                }
+            ],
+            "description": "A Laravel package for managing tmux-based development environments",
+            "keywords": [
+                "development",
+                "devtools",
+                "laravel",
+                "tmux"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "sebastian/cli-parser",
             "version": "3.0.2",
             "source": {
@@ -9367,7 +9422,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "sccodecraft/laravel-tmux-dev": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
