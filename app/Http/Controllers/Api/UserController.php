@@ -24,7 +24,12 @@ class UserController extends Controller
     }
 
     /**
-     * Store a newly created user.
+     * Add a User to the database.
+     *
+     * This endpoint allows you to add a user to the list of users.
+     * It's a really useful endpoint, and you should play around
+     * with it for a bit.
+     * <aside class="notice">We mean it; you really should.😕</aside>
      */
     public function store(Request $request): JsonResponse
     {

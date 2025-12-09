@@ -150,3 +150,24 @@ php artisan jsonapi:controller {name}          # Create JSON:API controller
 - JSON:API package documentation: https://laraveljsonapi.io/
 - JSON:API specification: https://jsonapi.org/
 
+## Scribe API Documentation (Current Branch: scribe)
+- Installed `knuckleswtf/scribe` v5.6.0 for interactive API documentation
+- Published configuration to `config/scribe.php`
+- Configuration:
+    - **Type**: `laravel` - docs served as Blade views through Laravel routing
+    - **Authentication**: Enabled with Bearer token (OAuth 2.0 Client Credentials)
+    - **Example languages**: bash, javascript, php, python
+    - **Try It Out**: Enabled for interactive endpoint testing in browser
+    - **OpenAPI spec**: Enabled (v3.0.3)
+    - **Postman collection**: Enabled
+- Generated documentation for all 7 API endpoints
+- Generated files:
+    - `resources/views/scribe/` - Blade templates for docs UI
+    - `.scribe/` - Markdown source files for customization (intro, auth sections)
+    - `storage/app/private/scribe/collection.json` - Postman collection
+    - `storage/app/private/scribe/openapi.yaml` - OpenAPI specification
+- Documentation routes:
+    - `/docs` - Interactive HTML documentation
+    - `/docs.postman` - Downloadable Postman collection
+    - `/docs.openapi` - OpenAPI spec
+- Regenerate docs after API changes: `php artisan scribe:generate`
