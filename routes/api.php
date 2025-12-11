@@ -13,7 +13,7 @@ Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
     Route::get('/examples/{id}', [ExampleController::class, 'show']);
 });
 
-Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
+Route::middleware([CheckToken::class, 'throttle:60,1', 'jsonapi.filter.meta'])->group(function () {
     /**
      * Check API status
      *
