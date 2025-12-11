@@ -53,6 +53,18 @@
       description: "Sort by field (prefix with - for descending). Options: name, address, createdAt, updatedAt"
       required: false
       type: string
+    "fields[companies]":
+      name: "fields[companies]"
+      description: "Comma-separated list of company fields to include (Sparse Fieldsets). Options: name, address, createdAt, updatedAt"
+      required: false
+      example: "name,address"
+      type: string
+    "fields[users]":
+      name: "fields[users]"
+      description: "Comma-separated list of user fields to include when using include parameter (Sparse Fieldsets). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt"
+      required: false
+      example: "name,email"
+      type: string
   bodyParameters: []
   responses:
     - status: 200
@@ -210,6 +222,18 @@
       description: "Include related resources. Options: users"
       required: false
       example: "users"
+      type: string
+    "fields[companies]":
+      name: "fields[companies]"
+      description: "Comma-separated list of company fields to include (Sparse Fieldsets). Options: name, address, createdAt, updatedAt"
+      required: false
+      example: "name,address"
+      type: string
+    "fields[users]":
+      name: "fields[users]"
+      description: "Comma-separated list of user fields to include when using include parameter (Sparse Fieldsets). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt"
+      required: false
+      example: "name,email"
       type: string
   bodyParameters: []
   responses:
