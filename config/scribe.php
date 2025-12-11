@@ -204,7 +204,7 @@ This API uses **OAuth2 Client Credentials** authentication via Laravel Passport.
 
 ### Obtaining Credentials
 
-To access the API, you need a **client ID** and **client secret**. Contact the DriversDepot Integration Services team to request credentials.
+To access the API, you need a **client ID** and **client secret**. Contact your API administrator to request credentials for your integration.
 
 ### Token Lifecycle
 
@@ -254,7 +254,7 @@ All collection endpoints return paginated results. Pagination information is inc
 ### Example Request
 
 ```
-GET /api/v1/fleetcard-transactions?page[number]=2&page[size]=25
+GET /api/v1/users?page[number]=2&page[size]=25
 ```
 
 ### Response
@@ -280,63 +280,63 @@ Collection endpoints support filtering via the `filter` query parameter. Filters
 
 | Operator | Description | Example |
 |----------|-------------|---------|
-| `eq` | Equals (default) | `filter[status]=completed` |
-| `neq` | Not equals | `filter[status][neq]=pending` |
-| `gt` | Greater than | `filter[txnNo][gt]=1000` |
-| `gte` | Greater than or equal | `filter[txnDate][gte]=2024-01-01` |
-| `lt` | Less than | `filter[txnNo][lt]=5000` |
-| `lte` | Less than or equal | `filter[txnDate][lte]=2024-12-31` |
-| `in` | In list (comma-separated) | `filter[prodCode][in]=ULP,DSL,PREM` |
-| `nin` | Not in list (comma-separated) | `filter[prodCode][nin]=LPG,CNG` |
-| `null` | Is null | `filter[prodCode][null]=1` |
-| `notnull` | Is not null | `filter[prodCode][notnull]=1` |
-| `like` | Contains (wildcard search) | `filter[prodDesc][like]=diesel` |
+| `eq` | Equals (default) | `filter[department]=Engineering` |
+| `neq` | Not equals | `filter[department][neq]=Sales` |
+| `gt` | Greater than | `filter[score][gt]=80` |
+| `gte` | Greater than or equal | `filter[score][gte]=75` |
+| `lt` | Less than | `filter[hireDate][lt]=2024-12-31` |
+| `lte` | Less than or equal | `filter[hireDate][lte]=2024-12-31` |
+| `in` | In list (comma-separated) | `filter[department][in]=Engineering,Sales,Marketing` |
+| `nin` | Not in list (comma-separated) | `filter[department][nin]=HR,Finance` |
+| `null` | Is null | `filter[department][null]=1` |
+| `notnull` | Is not null | `filter[department][notnull]=1` |
+| `like` | Contains (wildcard search) | `filter[name][like]=john` |
 
 ### Example Requests
 
 **Simple equality filter:**
 ```
-GET /api/v1/fleetcard-transactions?filter[costCentre]=SALES
+GET /api/v1/users?filter[department]=Engineering
 ```
 
 **Not equals filter:**
 ```
-GET /api/v1/fleetcard-transactions?filter[status][neq]=cancelled
+GET /api/v1/users?filter[onboarded][neq]=true
 ```
 
 **Date range filter:**
 ```
-GET /api/v1/fleetcard-transactions?filter[txnDate][gte]=2024-01-01&filter[txnDate][lte]=2024-01-31
+GET /api/v1/users?filter[hireDate][gte]=2024-01-01&filter[hireDate][lte]=2024-12-31
 ```
 
 **In list filter (comma-separated values):**
 ```
-GET /api/v1/fleetcard-transactions?filter[prodCode][in]=ULP,DSL,PREM
+GET /api/v1/users?filter[department][in]=Engineering,Sales,Marketing
 ```
 
 **Not in list filter:**
 ```
-GET /api/v1/fleetcard-transactions?filter[txnDate][nin]=2024-12-25,2024-12-26
+GET /api/v1/companies?filter[name][nin]=Acme Corp,Test Company
 ```
 
 **Null filter:**
 ```
-GET /api/v1/fleetcard-transactions?filter[prodCode][null]=1
+GET /api/v1/users?filter[department][null]=1
 ```
 
 **Not null filter:**
 ```
-GET /api/v1/fleetcard-transactions?filter[prodCode][notnull]=1
+GET /api/v1/users?filter[department][notnull]=1
 ```
 
 **Like filter (contains search):**
 ```
-GET /api/v1/fleetcard-transactions?filter[prodDesc][like]=diesel
+GET /api/v1/companies?filter[name][like]=corp
 ```
 
 **Like filter with custom wildcards:**
 ```
-GET /api/v1/fleetcard-transactions?filter[prodDesc][like]=diesel%
+GET /api/v1/companies?filter[address][like]=New York%
 ```
 
 ### Filter Reflection in Response
@@ -348,8 +348,8 @@ When filters are applied, they are reflected in the `meta.filter` object of the 
   "meta": {
     "page": { "..." },
     "filter": {
-      "costCentre": {"eq": "SALES"},
-      "txnDate": {"gte": "2024-01-01", "lte": "2024-01-31"}
+      "department": {"eq": "Engineering"},
+      "hireDate": {"gte": "2024-01-01", "lte": "2024-12-31"}
     }
   }
 }
@@ -365,17 +365,17 @@ Collection endpoints support sorting via the `sort` query parameter. Prefix the 
 
 **Ascending sort:**
 ```
-GET /api/v1/fleetcard-transactions?sort=txnDate
+GET /api/v1/users?sort=name
 ```
 
 **Descending sort:**
 ```
-GET /api/v1/fleetcard-transactions?sort=-txnDate
+GET /api/v1/users?sort=-hireDate
 ```
 
 **Multiple sort fields:**
 ```
-GET /api/v1/fleetcard-transactions?sort=-txnDate,companyCode
+GET /api/v1/users?sort=-score,name
 ```
 TAG,
                 ],
@@ -389,7 +389,7 @@ The JSON:API specification allows related resources to be included in the same r
 Use the `include` parameter to specify which relationships should be included in the response:
 
 ```
-GET /api/v1/fleetcard-file-lines/1?include=transaction
+GET /api/v1/users/1?include=company
 ```
 
 ### Response Structure
@@ -405,33 +405,36 @@ When related resources are included, the response contains:
     "version": "1.0"
   },
   "data": {
-    "type": "fleetcard-file-lines",
+    "type": "users",
     "id": "1",
     "attributes": {
-      "lineNumber": 2,
-      "lineContent": "..."
+      "name": "John Doe",
+      "email": "john@example.com",
+      "hireDate": "2024-06-15T00:00:00.000000Z",
+      "department": "Engineering",
+      "onboarded": true,
+      "score": 85
     },
     "relationships": {
-      "transaction": {
+      "company": {
         "links": {
-          "related": "http://example.com/api/v1/fleetcard-file-lines/1/transaction",
-          "self": "http://example.com/api/v1/fleetcard-file-lines/1/relationships/transaction"
+          "related": "http://example.com/api/v1/users/1/company",
+          "self": "http://example.com/api/v1/users/1/relationships/company"
         },
         "data": {
-          "type": "fleetcard-transactions",
-          "id": "42"
+          "type": "companies",
+          "id": "1"
         }
       }
     }
   },
   "included": [
     {
-      "type": "fleetcard-transactions",
-      "id": "42",
+      "type": "companies",
+      "id": "1",
       "attributes": {
-        "txnNo": "379484641",
-        "txnDate": "2025-05-14T21:53:00.000000Z",
-        "invoiceAmount": 1031.75
+        "name": "Acme Corporation",
+        "address": "123 Main Street, New York, NY 10001"
       }
     }
   ]
@@ -443,18 +446,8 @@ When related resources are included, the response contains:
 To include multiple relationships, separate them with commas:
 
 ```
-GET /api/v1/fleetcard-transactions/42?include=file,fileLine
+GET /api/v1/companies/1?include=users
 ```
-
-### Nested Relationships
-
-You can include nested relationships using dot notation:
-
-```
-GET /api/v1/fleetcard-files/1?include=lines.transaction
-```
-
-This includes both the file's lines and each line's associated transaction.
 
 ### Empty Relationships
 
@@ -463,10 +456,10 @@ If a relationship is empty (no related resource exists), the `relationships` obj
 ```json
 {
   "data": {
-    "type": "fleetcard-file-lines",
+    "type": "users",
     "id": "1",
     "relationships": {
-      "transaction": {
+      "company": {
         "data": null
       }
     }
@@ -485,7 +478,7 @@ The JSON:API specification allows clients to request only specific fields for ea
 Use `fields[type]` to specify which fields should be included for a given resource type:
 
 ```
-GET /api/v1/fleetcard-transactions?fields[fleetcard-transactions]=txnNo,txnDate,invoiceAmount
+GET /api/v1/users?fields[users]=name,email,department
 ```
 
 ### Response Structure
@@ -496,12 +489,12 @@ When sparse fieldsets are applied, only the requested attributes are returned:
 {
   "jsonapi": {"version": "1.0"},
   "data": {
-    "type": "fleetcard-transactions",
+    "type": "users",
     "id": "1",
     "attributes": {
-      "txnNo": "TXN001",
-      "txnDate": "2024-01-15T10:30:00.000000Z",
-      "invoiceAmount": "76.15"
+      "name": "John Doe",
+      "email": "john@example.com",
+      "department": "Engineering"
     }
   }
 }
@@ -512,16 +505,16 @@ When sparse fieldsets are applied, only the requested attributes are returned:
 When using compound documents with `include`, you can specify fields for each resource type:
 
 ```
-GET /api/v1/fleetcard-files/1?include=lines&fields[fleetcard-files]=filename,status&fields[fleetcard-file-lines]=lineNumber,processedAt
+GET /api/v1/users/1?include=company&fields[users]=name,email&fields[companies]=name
 ```
 
-This returns only `filename` and `status` for the file, and only `lineNumber` and `processedAt` for included lines.
+This returns only `name` and `email` for the user, and only `name` for the included company.
 
 ### Important Notes
 
 - The `type` and `id` fields are always included regardless of the fields parameter
 - Relationship links are still included unless you explicitly exclude them
-- Field names use camelCase (e.g., `txnDate`, `invoiceAmount`, `costCentre`)
+- Field names use camelCase (e.g., `hireDate`, `createdAt`, `onboarded`)
 - Invalid field names are ignored
 TAG,
                 ],

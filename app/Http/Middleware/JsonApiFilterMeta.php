@@ -13,8 +13,9 @@ class JsonApiFilterMeta
         $response = $next($request);
 
         $filters = $request->query('filter', []);
+        $sort = $request->query('sort');
 
-        if (empty($filters)) {
+        if (empty($filters) && empty($sort)) {
             return $response;
         }
 
@@ -34,7 +35,13 @@ class JsonApiFilterMeta
             $data['meta'] = [];
         }
 
-        $data['meta']['filter'] = $this->normalizeFilters($filters);
+        if (! empty($filters)) {
+            $data['meta']['filter'] = $this->normalizeFilters($filters);
+        }
+
+        if (! empty($sort)) {
+            $data['meta']['sort'] = $this->parseSort($sort);
+        }
 
         $response->setContent(json_encode($data, JSON_UNESCAPED_SLASHES));
 
@@ -57,5 +64,31 @@ class JsonApiFilterMeta
         }
 
         return $normalized;
+    }
+
+    /**
+     * Parse sort parameter into structured format.
+     */
+    private function parseSort(string $sort): array
+    {
+        $sortFields = explode(',', $sort);
+        $parsed = [];
+
+        foreach ($sortFields as $field) {
+            $field = trim($field);
+            if (str_starts_with($field, '-')) {
+                $parsed[] = [
+                    'field' => substr($field, 1),
+                    'direction' => 'desc',
+                ];
+            } else {
+                $parsed[] = [
+                    'field' => $field,
+                    'direction' => 'asc',
+                ];
+            }
+        }
+
+        return $parsed;
     }
 }
