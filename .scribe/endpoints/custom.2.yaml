@@ -1,0 +1,367 @@
+- httpMethods:
+    - GET
+  uri: api/v1/companies
+  metadata:
+    groupName: Companies
+    groupDescription: |
+      JSON:API endpoints for managing companies.
+
+      All endpoints in this group require OAuth2 Bearer token authentication and follow the [JSON:API specification](https://jsonapi.org/).
+
+      **Including Related Resources**: Use the `include` query parameter to load related resources in a single request. For example, `?include=users` will include all users associated with each company in the response.
+    title: List all companies
+    description: Returns a paginated list of all companies.
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Content-Type: application/vnd.api+json
+    Accept: application/vnd.api+json
+  urlParameters: []
+  queryParameters:
+    "page[number]":
+      name: "page[number]"
+      description: Page number for pagination
+      required: false
+      example: 1
+      type: integer
+    "page[size]":
+      name: "page[size]"
+      description: Number of items per page
+      required: false
+      example: 15
+      type: integer
+    "filter[name]":
+      name: "filter[name]"
+      description: Filter companies by name (supports eq, neq, like operators)
+      required: false
+      example: "Acme Corp"
+      type: string
+    "filter[address]":
+      name: "filter[address]"
+      description: Filter companies by address (supports eq, neq, like operators)
+      required: false
+      example: "123 Main St"
+      type: string
+    include:
+      name: include
+      description: "Include related resources. Options: users"
+      required: false
+      example: "users"
+      type: string
+    sort:
+      name: sort
+      description: "Sort by field (prefix with - for descending). Options: name, address, createdAt, updatedAt"
+      required: false
+      type: string
+  bodyParameters: []
+  responses:
+    - status: 200
+      description: Success
+      content: |
+        {
+          "jsonapi": {"version": "1.0"},
+          "data": [
+            {
+              "type": "companies",
+              "id": "1",
+              "attributes": {
+                "name": "Acme Corporation",
+                "address": "123 Main Street, New York, NY 10001",
+                "createdAt": "2024-01-15T10:30:00.000000Z",
+                "updatedAt": "2024-01-15T10:30:00.000000Z"
+              },
+              "relationships": {
+                "users": {
+                  "links": {
+                    "self": "http://localhost/api/v1/companies/1/relationships/users",
+                    "related": "http://localhost/api/v1/companies/1/users"
+                  }
+                }
+              },
+              "links": {
+                "self": "http://localhost/api/v1/companies/1"
+              }
+            }
+          ],
+          "links": {
+            "first": "http://localhost/api/v1/companies?page%5Bnumber%5D=1&page%5Bsize%5D=15",
+            "last": "http://localhost/api/v1/companies?page%5Bnumber%5D=1&page%5Bsize%5D=15"
+          },
+          "meta": {
+            "page": {
+              "currentPage": 1,
+              "from": 1,
+              "lastPage": 1,
+              "perPage": 15,
+              "to": 1,
+              "total": 1
+            }
+          }
+        }
+
+- httpMethods:
+    - POST
+  uri: api/v1/companies
+  metadata:
+    groupName: Companies
+    title: Create a company
+    description: Creates a new company in the system.
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Content-Type: application/vnd.api+json
+    Accept: application/vnd.api+json
+  urlParameters: []
+  queryParameters: []
+  bodyParameters:
+    data:
+      name: data
+      description: "The JSON:API resource object"
+      required: true
+      type: object
+    "data.type":
+      name: "data.type"
+      description: "Resource type (must be 'companies')"
+      required: true
+      example: "companies"
+      type: string
+    "data.attributes":
+      name: "data.attributes"
+      description: "Company attributes"
+      required: true
+      type: object
+    "data.attributes.name":
+      name: "data.attributes.name"
+      description: "The company's name"
+      required: true
+      example: "Acme Corporation"
+      type: string
+    "data.attributes.address":
+      name: "data.attributes.address"
+      description: "The company's address"
+      required: true
+      example: "123 Main Street, New York, NY 10001"
+      type: string
+  responses:
+    - status: 201
+      description: Company created successfully
+      content: |
+        {
+          "jsonapi": {"version": "1.0"},
+          "data": {
+            "type": "companies",
+            "id": "1",
+            "attributes": {
+              "name": "Acme Corporation",
+              "address": "123 Main Street, New York, NY 10001",
+              "createdAt": "2024-01-15T10:30:00.000000Z",
+              "updatedAt": "2024-01-15T10:30:00.000000Z"
+            },
+            "relationships": {
+              "users": {
+                "links": {
+                  "self": "http://localhost/api/v1/companies/1/relationships/users",
+                  "related": "http://localhost/api/v1/companies/1/users"
+                }
+              }
+            },
+            "links": {
+              "self": "http://localhost/api/v1/companies/1"
+            }
+          }
+        }
+    - status: 422
+      description: Validation error
+      content: |
+        {
+          "jsonapi": {"version": "1.0"},
+          "errors": [
+            {
+              "detail": "The name field is required.",
+              "source": {"pointer": "/data/attributes/name"},
+              "status": "422",
+              "title": "Unprocessable Entity"
+            }
+          ]
+        }
+
+- httpMethods:
+    - GET
+  uri: api/v1/companies/{company}
+  metadata:
+    groupName: Companies
+    title: Get a company
+    description: Returns a single company by ID.
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Content-Type: application/vnd.api+json
+    Accept: application/vnd.api+json
+  urlParameters:
+    company:
+      name: company
+      description: The company ID
+      required: true
+      example: 1
+      type: integer
+  queryParameters:
+    include:
+      name: include
+      description: "Include related resources. Options: users"
+      required: false
+      example: "users"
+      type: string
+  bodyParameters: []
+  responses:
+    - status: 200
+      description: Success
+      content: |
+        {
+          "jsonapi": {"version": "1.0"},
+          "data": {
+            "type": "companies",
+            "id": "1",
+            "attributes": {
+              "name": "Acme Corporation",
+              "address": "123 Main Street, New York, NY 10001",
+              "createdAt": "2024-01-15T10:30:00.000000Z",
+              "updatedAt": "2024-01-15T10:30:00.000000Z"
+            },
+            "relationships": {
+              "users": {
+                "links": {
+                  "self": "http://localhost/api/v1/companies/1/relationships/users",
+                  "related": "http://localhost/api/v1/companies/1/users"
+                }
+              }
+            },
+            "links": {
+              "self": "http://localhost/api/v1/companies/1"
+            }
+          }
+        }
+    - status: 404
+      description: Company not found
+      content: |
+        {
+          "jsonapi": {"version": "1.0"},
+          "errors": [
+            {
+              "detail": "The related resource does not exist.",
+              "status": "404",
+              "title": "Not Found"
+            }
+          ]
+        }
+
+- httpMethods:
+    - PATCH
+  uri: api/v1/companies/{company}
+  metadata:
+    groupName: Companies
+    title: Update a company
+    description: Updates an existing company. Only include the fields you want to update.
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Content-Type: application/vnd.api+json
+    Accept: application/vnd.api+json
+  urlParameters:
+    company:
+      name: company
+      description: The company ID
+      required: true
+      example: 1
+      type: integer
+  queryParameters: []
+  bodyParameters:
+    data:
+      name: data
+      description: "The JSON:API resource object"
+      required: true
+      type: object
+    "data.type":
+      name: "data.type"
+      description: "Resource type (must be 'companies')"
+      required: true
+      example: "companies"
+      type: string
+    "data.id":
+      name: "data.id"
+      description: "The company ID (must match URL parameter)"
+      required: true
+      example: "1"
+      type: string
+    "data.attributes":
+      name: "data.attributes"
+      description: "Company attributes to update"
+      required: true
+      type: object
+    "data.attributes.name":
+      name: "data.attributes.name"
+      description: "The company's name"
+      required: false
+      example: "Acme Industries"
+      type: string
+    "data.attributes.address":
+      name: "data.attributes.address"
+      description: "The company's address"
+      required: false
+      example: "456 Oak Avenue, San Francisco, CA 94102"
+      type: string
+  responses:
+    - status: 200
+      description: Company updated successfully
+      content: |
+        {
+          "jsonapi": {"version": "1.0"},
+          "data": {
+            "type": "companies",
+            "id": "1",
+            "attributes": {
+              "name": "Acme Industries",
+              "address": "456 Oak Avenue, San Francisco, CA 94102",
+              "createdAt": "2024-01-15T10:30:00.000000Z",
+              "updatedAt": "2024-01-15T11:00:00.000000Z"
+            },
+            "relationships": {
+              "users": {
+                "links": {
+                  "self": "http://localhost/api/v1/companies/1/relationships/users",
+                  "related": "http://localhost/api/v1/companies/1/users"
+                }
+              }
+            },
+            "links": {
+              "self": "http://localhost/api/v1/companies/1"
+            }
+          }
+        }
+    - status: 404
+      description: Company not found
+
+- httpMethods:
+    - DELETE
+  uri: api/v1/companies/{company}
+  metadata:
+    groupName: Companies
+    title: Delete a company
+    description: Permanently deletes a company from the system.
+    authenticated: true
+  headers:
+    Authorization: 'Bearer {ACCESS_TOKEN}'
+    Accept: application/vnd.api+json
+  urlParameters:
+    company:
+      name: company
+      description: The company ID
+      required: true
+      example: 1
+      type: integer
+  queryParameters: []
+  bodyParameters: []
+  responses:
+    - status: 204
+      description: Company deleted successfully (no content)
+    - status: 404
+      description: Company not found

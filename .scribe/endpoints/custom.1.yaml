@@ -7,6 +7,8 @@
       JSON:API endpoints for managing users.
 
       All endpoints in this group require OAuth2 Bearer token authentication and follow the [JSON:API specification](https://jsonapi.org/).
+
+      **Including Related Resources**: Use the `include` query parameter to load related resources in a single request. For example, `?include=company` will include the company data for each user in the response.
     title: List all users
     description: Returns a paginated list of all users.
     authenticated: true
@@ -59,6 +61,12 @@
       required: false
       example: 85
       type: integer
+    include:
+      name: include
+      description: "Include related resources. Options: company"
+      required: false
+      example: "company"
+      type: string
     sort:
       name: sort
       description: "Sort by field (prefix with - for descending). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt"
@@ -237,7 +245,13 @@
       required: true
       example: 1
       type: integer
-  queryParameters: []
+  queryParameters:
+    include:
+      name: include
+      description: "Include related resources. Options: company"
+      required: false
+      example: "company"
+      type: string
   bodyParameters: []
   responses:
     - status: 200

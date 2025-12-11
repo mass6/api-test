@@ -31,7 +31,8 @@ return [
             ],
             'include' => [],
             'exclude' => [
-                'v1.users.*'
+                'v1.users.*',
+                'v1.companies.*',
             ],
             'apply' => [
                 'headers' => [
@@ -527,6 +528,7 @@ TAG,
                 ['name' => 'OAuth'],
                 ['name' => 'Status'],
                 ['name' => 'Users'],
+                ['name' => 'Companies'],
             ],
             'x-tagGroups' => [
                 [
@@ -547,6 +549,7 @@ TAG,
                         'OAuth',
                         'Status',
                         'Users',
+                        'Companies',
                     ],
                 ],
             ],

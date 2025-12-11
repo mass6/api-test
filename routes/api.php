@@ -39,6 +39,7 @@ Route::middleware([CheckToken::class, 'throttle:60,1', 'jsonapi.filter.meta'])->
         ->prefix('v1')
         ->resources(function ($server) {
             // Define your JSON:API resources here
+            $server->resource('companies', JsonApiController::class);
             $server->resource('users', JsonApiController::class);
         });
 });

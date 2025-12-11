@@ -25,6 +25,7 @@ class Server extends BaseServer
     protected function allSchemas(): array
     {
         return [
+            Companies\CompanySchema::class,
             Users\UserSchema::class,
         ];
     }

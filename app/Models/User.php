@@ -25,6 +25,7 @@ class User extends Authenticatable
         'department',
         'onboarded',
         'score',
+        'company_id',
     ];
 
     /**
@@ -50,5 +51,13 @@ class User extends Authenticatable
             'hire_date' => 'datetime',
             'onboarded' => 'boolean',
         ];
+    }
+
+    /**
+     * Get the company that the user belongs to.
+     */
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
     }
 }
