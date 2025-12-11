@@ -40,6 +40,13 @@
       required: false
       example: "Engineering"
       type: string
+      enumValues:
+        - Engineering
+        - Sales
+        - Marketing
+        - HR
+        - Finance
+        - Operations
     "filter[onboarded]":
       name: "filter[onboarded]"
       description: Filter users by onboarded status (true/false)
@@ -343,6 +350,13 @@
       required: false
       example: "Sales"
       type: string
+      enumValues:
+        - Engineering
+        - Sales
+        - Marketing
+        - HR
+        - Finance
+        - Operations
     "data.attributes.onboarded":
       name: "data.attributes.onboarded"
       description: "Whether the user has completed onboarding"

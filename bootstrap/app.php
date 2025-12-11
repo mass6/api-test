@@ -21,4 +21,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(
             \LaravelJsonApi\Exceptions\ExceptionParser::renderer(),
         );
+
+        // Return JSON:API formatted response for authentication exceptions on API/OAuth routes
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
+            if ($request->is('api/*') || $request->is('oauth/*')) {
+                return response()->json([
+                    'jsonapi' => [
+                        'version' => '1.0',
+                    ],
+                    'errors' => [
+                        [
+                            'detail' => 'Unauthenticated.',
+                            'status' => '401',
+                            'title' => 'Unauthorized',
+                        ],
+                    ],
+                ], 401);
+            }
+        });
     })->create();

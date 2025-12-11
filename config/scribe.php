@@ -45,7 +45,9 @@ INTRO,
                 'domains' => ['*'],
             ],
             'include' => [],
-            'exclude' => [],
+            'exclude' => [
+                'v1.users.*'
+            ],
             'apply' => [
                 'headers' => [
                     'Content-Type' => 'application/json',

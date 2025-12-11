@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\ExampleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\CheckToken;
 use LaravelJsonApi\Core\Responses\MetaResponse;
+use LaravelJsonApi\Laravel\Facades\JsonApiRoute;
+use LaravelJsonApi\Laravel\Http\Controllers\JsonApiController;
 
 // Legacy API endpoints (non-JSON:API format)
 Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
@@ -31,4 +33,12 @@ Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
             'self' => url('/v1/status'),
         ]);
     })->name('api.v1.status');
+
+
+    JsonApiRoute::server('v1')
+        ->prefix('v1')
+        ->resources(function ($server) {
+            // Define your JSON:API resources here
+            $server->resource('users', JsonApiController::class);
+        });
 });
