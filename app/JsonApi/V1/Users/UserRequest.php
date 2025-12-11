@@ -27,6 +27,10 @@ class UserRequest extends ResourceRequest
             'password' => $user
                 ? ['sometimes', 'string', Password::defaults()]
                 : ['required', 'string', Password::defaults()],
+            'hireDate' => ['required', 'date'],
+            'onboarded' => ['required', 'boolean'],
+            'department' => ['sometimes', 'string', 'max:255'],
+            'score' => ['sometimes', 'integer', 'min:0', 'max:100'],
         ];
     }
 }

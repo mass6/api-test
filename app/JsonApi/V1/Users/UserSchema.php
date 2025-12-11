@@ -2,30 +2,23 @@
 
 namespace App\JsonApi\V1\Users;
 
+use App\JsonApi\Filters\WhereField;
+use App\JsonApi\V1\BaseSchema;
 use App\Models\User;
-use LaravelJsonApi\Eloquent\Contracts\Paginator;
 use LaravelJsonApi\Eloquent\Fields\DateTime;
 use LaravelJsonApi\Eloquent\Fields\ID;
 use LaravelJsonApi\Eloquent\Fields\Str;
+use LaravelJsonApi\Eloquent\Fields\Boolean;
+use LaravelJsonApi\Eloquent\Fields\Number;
 use LaravelJsonApi\Eloquent\Filters\Where;
 use LaravelJsonApi\Eloquent\Filters\WhereIdIn;
-use LaravelJsonApi\Eloquent\Pagination\PagePagination;
-use LaravelJsonApi\Eloquent\Schema;
 
-class UserSchema extends Schema
+class UserSchema extends BaseSchema
 {
     /**
      * The model the schema corresponds to.
      */
     public static string $model = User::class;
-
-    /**
-     * Disable authorization for client credentials (no user context).
-     */
-    public function authorizable(): bool
-    {
-        return false;
-    }
 
     /**
      * Get the resource fields.
@@ -37,6 +30,10 @@ class UserSchema extends Schema
             Str::make('name')->sortable(),
             Str::make('email')->sortable(),
             Str::make('password')->hidden(),
+            DateTime::make('hireDate')->sortable(),
+            Str::make('department')->sortable(),
+            Boolean::make('onboarded')->sortable(),
+            Number::make('score')->sortable(),
             DateTime::make('createdAt')->sortable()->readOnly(),
             DateTime::make('updatedAt')->sortable()->readOnly(),
         ];
@@ -49,15 +46,12 @@ class UserSchema extends Schema
     {
         return [
             WhereIdIn::make($this),
-            Where::make('email'),
+            WhereField::make('name'),
+            WhereField::make('email'),
+            WhereField::make('hireDate'),
+            WhereField::make('department'),
+            WhereField::make('onboarded'),
+            WhereField::make('score'),
         ];
-    }
-
-    /**
-     * Get the resource paginator.
-     */
-    public function pagination(): ?Paginator
-    {
-        return PagePagination::make();
     }
 }
