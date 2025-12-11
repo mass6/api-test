@@ -41,7 +41,7 @@ INTRO,
         // Legacy API endpoints (auto-documented from controller docblocks)
         [
             'match' => [
-                'prefixes' => ['api/examples', 'api/examples/*'],
+                'prefixes' => ['api/*'],
                 'domains' => ['*'],
             ],
             'include' => [],
@@ -65,10 +65,10 @@ INTRO,
     // - "static" will generate a static HTMl page in the /public/docs folder,
     // - "laravel" will generate the documentation as a Blade view, so you can add routing and authentication.
     // - "external_static" and "external_laravel" do the same as above, but pass the OpenAPI spec as a URL to an external UI template
-    'type' => 'laravel',
+    'type' => 'external_laravel',
 
     // See https://scribe.knuckles.wtf/laravel/reference/config#theme for supported options
-    'theme' => 'default',
+    'theme' => 'scalar',
 
     'static' => [
         // HTML documentation, assets and Postman collection will be generated to this folder.
@@ -190,6 +190,379 @@ AUTH,
 
         'overrides' => [
             // 'info.version' => '2.0.0',
+            'tags' => [
+                [
+                    'name' => 'Introduction',
+                    'description' => <<<'TAG'
+This API follows the [JSON:API specification](https://jsonapi.org/) (v1.0). All requests and responses use the `application/vnd.api+json` content type.
+
+**Downloads:** [Postman Collection](/docs.postman) | [OpenAPI Spec](/docs.openapi)
+
+### Request Headers
+
+All JSON:API requests should include these headers:
+
+```
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+Authorization: Bearer {ACCESS_TOKEN}
+```
+TAG,
+                ],
+                [
+                    'name' => 'Authentication',
+                    'description' => <<<'TAG'
+This API uses **OAuth2 Client Credentials** authentication via Laravel Passport.
+
+### Obtaining Credentials
+
+To access the API, you need a **client ID** and **client secret**. Contact the DriversDepot Integration Services team to request credentials.
+
+### Token Lifecycle
+
+Access tokens are valid for **1 year** (31,536,000 seconds). Store your token securely and reuse it for subsequent requests until it expires.
+
+### Making Authenticated Requests
+
+Include your access token in the `Authorization` header of every request:
+
+```
+Authorization: Bearer {access_token}
+```
+
+See the [OAuth endpoint](#tag/OAuth) for details on obtaining an access token.
+
+---
+
+> 💡 **Postman Tip: Auto-save Access Tokens**
+>
+> When using the downloaded Postman collection, you can configure the OAuth token request to automatically save the access token to a collection variable:
+>
+> 1. Open the **POST /oauth/token** request in Postman
+> 2. Go to the **Scripts** tab → **Post-response**
+> 3. Add this script:
+>    ```javascript
+>    var jsonData = pm.response.json();
+>    pm.collectionVariables.set("ACCESS_TOKEN", jsonData.access_token);
+>    ```
+> 4. Create a collection variable named `ACCESS_TOKEN`
+> 5. Update other requests to use `{{ACCESS_TOKEN}}` in the Authorization header
+>
+> Now each time you request a new token, it will automatically update across all requests in the collection.
+TAG,
+                ],
+                [
+                    'name' => 'Pagination',
+                    'description' => <<<'TAG'
+All collection endpoints return paginated results. Pagination information is included in the `meta.page` object of every response.
+
+### Parameters
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `page[number]` | The page number to retrieve | 1 |
+| `page[size]` | Number of items per page | 15 |
+
+### Example Request
+
+```
+GET /api/v1/fleetcard-transactions?page[number]=2&page[size]=25
+```
+
+### Response
+
+The `meta.page` object contains:
+
+| Field | Description |
+|-------|-------------|
+| `currentPage` | The current page number |
+| `from` | The starting record number on this page |
+| `lastPage` | The total number of pages |
+| `perPage` | Number of items per page |
+| `to` | The ending record number on this page |
+| `total` | Total number of records |
+TAG,
+                ],
+                [
+                    'name' => 'Filtering',
+                    'description' => <<<'TAG'
+Collection endpoints support filtering via the `filter` query parameter. Filters use the format `filter[field]=value` or `filter[field][operator]=value` for comparison operators.
+
+### Filter Operators
+
+| Operator | Description | Example |
+|----------|-------------|---------|
+| `eq` | Equals (default) | `filter[status]=completed` |
+| `neq` | Not equals | `filter[status][neq]=pending` |
+| `gt` | Greater than | `filter[txnNo][gt]=1000` |
+| `gte` | Greater than or equal | `filter[txnDate][gte]=2024-01-01` |
+| `lt` | Less than | `filter[txnNo][lt]=5000` |
+| `lte` | Less than or equal | `filter[txnDate][lte]=2024-12-31` |
+| `in` | In list (comma-separated) | `filter[prodCode][in]=ULP,DSL,PREM` |
+| `nin` | Not in list (comma-separated) | `filter[prodCode][nin]=LPG,CNG` |
+| `null` | Is null | `filter[prodCode][null]=1` |
+| `notnull` | Is not null | `filter[prodCode][notnull]=1` |
+| `like` | Contains (wildcard search) | `filter[prodDesc][like]=diesel` |
+
+### Example Requests
+
+**Simple equality filter:**
+```
+GET /api/v1/fleetcard-transactions?filter[costCentre]=SALES
+```
+
+**Not equals filter:**
+```
+GET /api/v1/fleetcard-transactions?filter[status][neq]=cancelled
+```
+
+**Date range filter:**
+```
+GET /api/v1/fleetcard-transactions?filter[txnDate][gte]=2024-01-01&filter[txnDate][lte]=2024-01-31
+```
+
+**In list filter (comma-separated values):**
+```
+GET /api/v1/fleetcard-transactions?filter[prodCode][in]=ULP,DSL,PREM
+```
+
+**Not in list filter:**
+```
+GET /api/v1/fleetcard-transactions?filter[txnDate][nin]=2024-12-25,2024-12-26
+```
+
+**Null filter:**
+```
+GET /api/v1/fleetcard-transactions?filter[prodCode][null]=1
+```
+
+**Not null filter:**
+```
+GET /api/v1/fleetcard-transactions?filter[prodCode][notnull]=1
+```
+
+**Like filter (contains search):**
+```
+GET /api/v1/fleetcard-transactions?filter[prodDesc][like]=diesel
+```
+
+**Like filter with custom wildcards:**
+```
+GET /api/v1/fleetcard-transactions?filter[prodDesc][like]=diesel%
+```
+
+### Filter Reflection in Response
+
+When filters are applied, they are reflected in the `meta.filter` object of the response. All filter operators are normalized for consistency—simple equality filters are shown as `{"eq": "value"}`.
+
+```json
+{
+  "meta": {
+    "page": { "..." },
+    "filter": {
+      "costCentre": {"eq": "SALES"},
+      "txnDate": {"gte": "2024-01-01", "lte": "2024-01-31"}
+    }
+  }
+}
+```
+TAG,
+                ],
+                [
+                    'name' => 'Sorting',
+                    'description' => <<<'TAG'
+Collection endpoints support sorting via the `sort` query parameter. Prefix the field name with `-` for descending order.
+
+### Example Requests
+
+**Ascending sort:**
+```
+GET /api/v1/fleetcard-transactions?sort=txnDate
+```
+
+**Descending sort:**
+```
+GET /api/v1/fleetcard-transactions?sort=-txnDate
+```
+
+**Multiple sort fields:**
+```
+GET /api/v1/fleetcard-transactions?sort=-txnDate,companyCode
+```
+TAG,
+                ],
+                [
+                    'name' => 'Compound Documents',
+                    'description' => <<<'TAG'
+The JSON:API specification allows related resources to be included in the same response using the `include` query parameter. This reduces the number of HTTP requests needed to fetch related data.
+
+### The Include Parameter
+
+Use the `include` parameter to specify which relationships should be included in the response:
+
+```
+GET /api/v1/fleetcard-file-lines/1?include=transaction
+```
+
+### Response Structure
+
+When related resources are included, the response contains:
+
+1. **`data`**: The primary resource with a `relationships` object containing resource linkage
+2. **`included`**: An array of related resource objects
+
+```json
+{
+  "jsonapi": {
+    "version": "1.0"
+  },
+  "data": {
+    "type": "fleetcard-file-lines",
+    "id": "1",
+    "attributes": {
+      "lineNumber": 2,
+      "lineContent": "..."
+    },
+    "relationships": {
+      "transaction": {
+        "links": {
+          "related": "http://example.com/api/v1/fleetcard-file-lines/1/transaction",
+          "self": "http://example.com/api/v1/fleetcard-file-lines/1/relationships/transaction"
+        },
+        "data": {
+          "type": "fleetcard-transactions",
+          "id": "42"
+        }
+      }
+    }
+  },
+  "included": [
+    {
+      "type": "fleetcard-transactions",
+      "id": "42",
+      "attributes": {
+        "txnNo": "379484641",
+        "txnDate": "2025-05-14T21:53:00.000000Z",
+        "invoiceAmount": 1031.75
+      }
+    }
+  ]
+}
+```
+
+### Including Multiple Relationships
+
+To include multiple relationships, separate them with commas:
+
+```
+GET /api/v1/fleetcard-transactions/42?include=file,fileLine
+```
+
+### Nested Relationships
+
+You can include nested relationships using dot notation:
+
+```
+GET /api/v1/fleetcard-files/1?include=lines.transaction
+```
+
+This includes both the file's lines and each line's associated transaction.
+
+### Empty Relationships
+
+If a relationship is empty (no related resource exists), the `relationships` object will show `"data": null` for to-one relationships or `"data": []` for to-many relationships. The `included` array will not contain entries for empty relationships.
+
+```json
+{
+  "data": {
+    "type": "fleetcard-file-lines",
+    "id": "1",
+    "relationships": {
+      "transaction": {
+        "data": null
+      }
+    }
+  }
+}
+```
+TAG,
+                ],
+                [
+                    'name' => 'Sparse Fieldsets',
+                    'description' => <<<'TAG'
+The JSON:API specification allows clients to request only specific fields for each resource type using the `fields` query parameter. This reduces payload size and improves performance by excluding unnecessary data.
+
+### The Fields Parameter
+
+Use `fields[type]` to specify which fields should be included for a given resource type:
+
+```
+GET /api/v1/fleetcard-transactions?fields[fleetcard-transactions]=txnNo,txnDate,invoiceAmount
+```
+
+### Response Structure
+
+When sparse fieldsets are applied, only the requested attributes are returned:
+
+```json
+{
+  "jsonapi": {"version": "1.0"},
+  "data": {
+    "type": "fleetcard-transactions",
+    "id": "1",
+    "attributes": {
+      "txnNo": "TXN001",
+      "txnDate": "2024-01-15T10:30:00.000000Z",
+      "invoiceAmount": "76.15"
+    }
+  }
+}
+```
+
+### Multiple Resource Types
+
+When using compound documents with `include`, you can specify fields for each resource type:
+
+```
+GET /api/v1/fleetcard-files/1?include=lines&fields[fleetcard-files]=filename,status&fields[fleetcard-file-lines]=lineNumber,processedAt
+```
+
+This returns only `filename` and `status` for the file, and only `lineNumber` and `processedAt` for included lines.
+
+### Important Notes
+
+- The `type` and `id` fields are always included regardless of the fields parameter
+- Relationship links are still included unless you explicitly exclude them
+- Field names use camelCase (e.g., `txnDate`, `invoiceAmount`, `costCentre`)
+- Invalid field names are ignored
+TAG,
+                ],
+                ['name' => 'OAuth'],
+                ['name' => 'Status'],
+                ['name' => 'Users'],
+            ],
+            'x-tagGroups' => [
+                [
+                    'name' => 'Getting Started',
+                    'tags' => [
+                        'Introduction',
+                        'Authentication',
+                        'Pagination',
+                        'Filtering',
+                        'Sorting',
+                        'Compound Documents',
+                        'Sparse Fieldsets',
+                    ],
+                ],
+                [
+                    'name' => 'Endpoints',
+                    'tags' => [
+                        'OAuth',
+                        'Status',
+                        'Users',
+                    ],
+                ],
+            ],
         ],
 
         // Additional generators to use when generating the OpenAPI spec.
@@ -206,8 +579,9 @@ AUTH,
         // See https://scribe.knuckles.wtf/blog/laravel-v4#easier-sorting and https://scribe.knuckles.wtf/laravel/reference/config#order for details
         // Note: does not work for `external` docs types
         'order' => [
-            'JSON:API - Users',
-            'Legacy - Examples',
+            'Authentication',
+            'Status',
+            'Users',
         ],
     ],
 
@@ -216,7 +590,7 @@ AUTH,
     // For example, if your logo is in public/img:
     // - 'logo' => '../img/logo.png' // for `static` type (output folder is public/docs)
     // - 'logo' => 'img/logo.png' // for `laravel` type
-    'logo' => false,
+    'logo' => 'img/logo.png',
 
     // Customize the "Last updated" value displayed in the docs by specifying tokens and formats.
     // Examples:

@@ -21,6 +21,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'hire_date',
+        'department',
+        'onboarded',
+        'score',
     ];
 
     /**
@@ -43,6 +47,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'hire_date' => 'datetime',
+            'onboarded' => 'boolean',
         ];
     }
 }

@@ -3,8 +3,7 @@
 use App\Http\Controllers\Api\ExampleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\CheckToken;
-use LaravelJsonApi\Laravel\Facades\JsonApiRoute;
-use LaravelJsonApi\Laravel\Http\Controllers\JsonApiController;
+use LaravelJsonApi\Core\Responses\MetaResponse;
 
 // Legacy API endpoints (non-JSON:API format)
 Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
@@ -12,10 +11,24 @@ Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
     Route::get('/examples/{id}', [ExampleController::class, 'show']);
 });
 
-// JSON:API v1 endpoints
-JsonApiRoute::server('v1')
-    ->prefix('v1')
-    ->middleware(CheckToken::class, 'throttle:60,1')
-    ->resources(function ($server) {
-        $server->resource('users', JsonApiController::class);
-    });
+Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
+    /**
+     * Check API status
+     *
+     * Returns the current status of the API including version and timestamp.
+     *
+     * @group Status
+     * @authenticated
+     *
+     * @response 200 {"message": "JSON:API is working", "version": "1.0.0", "timestamp": "2024-01-15 10:30:00", "uptime": "1 second ago"}
+     */
+    Route::get('/v1/status', function () {
+        return new MetaResponse([
+            'info' => 'JSON API',
+            'version' => '1.0.0',
+            'timestamp' => now(),
+        ])->withServer('v1')->withLinks([
+            'self' => url('/v1/status'),
+        ]);
+    })->name('api.v1.status');
+});
