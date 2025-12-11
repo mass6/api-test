@@ -513,7 +513,7 @@ This returns only `name` and `email` for the user, and only `name` for the inclu
 ### Important Notes
 
 - The `type` and `id` fields are always included regardless of the fields parameter
-- Relationship links are still included unless you explicitly exclude them
+- **When using sparse fieldsets with relationships**: You must explicitly include the relationship name in the fields list to preserve it. For example, `fields[users]=name,email,company` includes the company relationship, but `fields[users]=name,email` excludes it
 - Field names use camelCase (e.g., `hireDate`, `createdAt`, `onboarded`)
 - Invalid field names are ignored
 TAG,

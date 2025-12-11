@@ -74,7 +74,7 @@
       type: string
     "fields[users]":
       name: "fields[users]"
-      description: "Comma-separated list of user fields to include (Sparse Fieldsets). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt"
+      description: "Comma-separated list of user fields to include (Sparse Fieldsets). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt. **Important:** When using with include=company, you must also include 'company' in this list to preserve the relationship (e.g., fields[users]=name,email,company)"
       required: false
       example: "name,email,department"
       type: string
@@ -266,7 +266,7 @@
       type: string
     "fields[users]":
       name: "fields[users]"
-      description: "Comma-separated list of user fields to include (Sparse Fieldsets). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt"
+      description: "Comma-separated list of user fields to include (Sparse Fieldsets). Options: name, email, hireDate, department, onboarded, score, createdAt, updatedAt. **Important:** When using with include=company, you must also include 'company' in this list to preserve the relationship (e.g., fields[users]=name,email,company)"
       required: false
       example: "name,email,department"
       type: string

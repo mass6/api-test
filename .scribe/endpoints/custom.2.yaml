@@ -55,7 +55,7 @@
       type: string
     "fields[companies]":
       name: "fields[companies]"
-      description: "Comma-separated list of company fields to include (Sparse Fieldsets). Options: name, address, createdAt, updatedAt"
+      description: "Comma-separated list of company fields to include (Sparse Fieldsets). Options: name, address, createdAt, updatedAt. **Important:** When using with include=users, you must also include 'users' in this list to preserve the relationship (e.g., fields[companies]=name,users)"
       required: false
       example: "name,address"
       type: string
@@ -225,7 +225,7 @@
       type: string
     "fields[companies]":
       name: "fields[companies]"
-      description: "Comma-separated list of company fields to include (Sparse Fieldsets). Options: name, address, createdAt, updatedAt"
+      description: "Comma-separated list of company fields to include (Sparse Fieldsets). Options: name, address, createdAt, updatedAt. **Important:** When using with include=users, you must also include 'users' in this list to preserve the relationship (e.g., fields[companies]=name,users)"
       required: false
       example: "name,address"
       type: string
