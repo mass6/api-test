@@ -56,7 +56,11 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     protected function gate(): void
     {
         Gate::define('viewTelescope', function ($user = null) {
-            return request()->header('X-Telescope-Key') === config('telescope.telescope_key');
+            $key = config('telescope.telescope_key');
+
+            return is_string($key)
+                && $key !== ''
+                && hash_equals($key, (string) request()->header('X-Telescope-Key'));
         });
     }
 }

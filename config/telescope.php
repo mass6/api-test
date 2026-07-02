@@ -46,6 +46,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Telescope Access Key
+    |--------------------------------------------------------------------------
+    |
+    | This key is checked by the Telescope authorization gate in non-local
+    | environments when the request sends the X-Telescope-Key header.
+    |
+    */
+
+    'telescope_key' => env('TELESCOPE_KEY'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Telescope Storage Driver
     |--------------------------------------------------------------------------
     |
