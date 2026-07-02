@@ -55,6 +55,7 @@ return [
     */
 
     'telescope_key' => env('TELESCOPE_KEY'),
+    'register_all' => env('TELESCOPE_REGISTER_ALL', false),
 
     /*
     |--------------------------------------------------------------------------
