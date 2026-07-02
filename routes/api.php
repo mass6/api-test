@@ -1,11 +1,17 @@
 <?php
 
 use App\Http\Controllers\Api\ExampleController;
+use App\Http\Controllers\Api\WebhookController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\CheckToken;
 use LaravelJsonApi\Core\Responses\MetaResponse;
 use LaravelJsonApi\Laravel\Facades\JsonApiRoute;
 use LaravelJsonApi\Laravel\Http\Controllers\JsonApiController;
+
+// Inbound webhooks — open endpoint, HMAC signature validation to be added later.
+// {customerName} accepts any string (no slashes); it is sanitized in the controller.
+Route::post('/webhooks/{customerName}/inbound', [WebhookController::class, 'store'])
+    ->middleware('throttle:120,1');
 
 // Legacy API endpoints (non-JSON:API format)
 Route::middleware([CheckToken::class, 'throttle:60,1'])->group(function () {
